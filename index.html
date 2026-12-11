@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petualangan Matematika Kelas 2 SD</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Poppins & JetBrains Mono (untuk angka bersusun sejajar) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Poppins', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            pastel: {
+              pink: '#FFD6E0',
+              pinkDark: '#FF8FAB',
+              lavender: '#E2D4F0',
+              lavenderDark: '#9D79D0',
+              mint: '#D0F4DE',
+              mintDark: '#52B788',
+              sky: '#CDE8F6',
+              skyDark: '#4EA8DE',
+              lemon: '#FFF3B0',
+              lemonDark: '#F4A261',
+              cream: '#FFFDF9'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #FFF5F7 0%, #F3EFFF 35%, #EBF8FF 70%, #EBFDF3 100%);
+      min-height: 100vh;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Animasi Getar Lembut saat jawaban salah */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Animasi Pop/Bounce Ceria saat jawaban benar */
+    @keyframes happyBounce {
+      0%, 100% { transform: scale(1); }
+      40% { transform: scale(1.06); }
+      70% { transform: scale(0.97); }
+    }
+    .animate-happy {
+      animation: happyBounce 0.5s ease-out;
+    }
+
+    /* Animasi Mengambang lembut untuk dekorasi */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    /* Gaya Tombol 3D Ramah Anak */
+    .btn-kid {
+      transition: all 0.15s ease;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
+    }
+    .btn-kid:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    /* Canvas Konfeti di lapisan paling atas tanpa menghalangi klik */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Tata letak angka bersusun sejajar sempurna */
+    .vertical-math-grid {
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.25em;
+    }
+  </style>
+</head>
+<body class="text-slate-700 antialiased flex flex-col">
+
+  <!-- Canvas Konfeti Perayaan -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- NAVBAR ATAS -->
+  <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-purple-100 px-4 py-3 shadow-sm">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <!-- Logo & Tombol Beranda -->
+      <button onclick="goHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-400 to-purple-400 flex items-center justify-center text-white text-xl shadow-md group-hover:scale-105 transition">
+          🧸
+        </div>
+        <div>
+          <h1 id="app-title" class="font-extrabold text-base sm:text-lg text-slate-800 leading-tight">
+            Petualangan Matematika
+          </h1>
+          <p id="app-subtitle" class="text-xs text-purple-600 font-medium">Kelas 2 SD • Seru & Ceria</p>
+        </div>
+      </button>
+
+      <!-- Kontrol Kanan: Total Bintang, Toggle Bahasa, Mute Suara -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Total Bintang -->
+        <div class="flex items-center gap-1.5 bg-amber-100/90 border border-amber-200 px-3 py-1.5 rounded-2xl shadow-sm">
+          <span class="text-lg">⭐</span>
+          <span id="total-stars-badge" class="font-extrabold text-amber-700 text-sm sm:text-base">0</span>
+        </div>
+
+        <!-- Toggle Bahasa ID / EN -->
+        <button id="lang-toggle-btn" onclick="toggleLanguage()" title="Ganti Bahasa / Switch Language"
+          class="btn-kid bg-sky-100 hover:bg-sky-200 text-sky-800 border border-sky-200 font-bold text-xs sm:text-sm px-3 py-2 rounded-2xl">
+          🇮🇩 ID
+        </button>
+
+        <!-- Toggle Audio Mute/Unmute -->
+        <button id="sound-toggle-btn" onclick="toggleSound()" title="Suara"
+          class="btn-kid bg-pink-100 hover:bg-pink-200 text-pink-700 border border-pink-200 w-10 h-10 rounded-2xl flex items-center justify-center text-lg">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== TAMPILAN 1: MENU UTAMA (6 BAB) ==================== -->
+    <section id="home-view" class="space-y-6">
+      <!-- Banner Sambutan -->
+      <div class="bg-white/90 rounded-3xl p-5 sm:p-7 border-2 border-purple-100 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="space-y-1.5 text-center sm:text-left">
+          <span id="welcome-pill" class="inline-block bg-purple-100 text-purple-700 font-semibold text-xs px-3 py-1 rounded-full">
+            ✨ Belajar Pelan-Pelan Sampai Bisa!
+          </span>
+          <h2 id="welcome-heading" class="text-xl sm:text-2xl font-extrabold text-slate-800">
+            Halo Juara! Mau berlatih Bab yang mana hari ini?
+          </h2>
+          <p id="welcome-desc" class="text-sm text-slate-600 max-w-xl">
+            Setiap bab berisi 30 soal seru. Kalau salah jangan takut ya, coba hitung pelan-pelan lagi sampai ketemu jawaban yang benar!
+          </p>
+        </div>
+        <div class="flex flex-col items-center shrink-0 bg-gradient-to-br from-mint-100 to-sky-100 bg-emerald-50 border border-emerald-200 px-5 py-3 rounded-2xl">
+          <span id="overall-progress-label" class="text-xs font-semibold text-emerald-700">Total Selesai</span>
+          <span id="overall-progress-count" class="text-2xl font-extrabold text-emerald-600">0 / 180</span>
+          <button onclick="openResetModal()" id="reset-progress-btn" class="mt-1 text-[11px] text-slate-400 hover:text-rose-500 underline">
+            Reset Progres
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid 6 Kartu Bab -->
+      <div id="chapters-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <!-- Diisi secara dinamis oleh JavaScript -->
+      </div>
+    </section>
+
+    <!-- ==================== TAMPILAN 2: AREA BERMAIN SOAL ==================== -->
+    <section id="game-view" class="hidden max-w-2xl mx-auto space-y-4">
+      <!-- Bar Navigasi Bab & Progress -->
+      <div class="bg-white/90 rounded-3xl p-4 border-2 border-sky-100 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="goHome()" id="back-btn"
+            class="btn-kid bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-2xl flex items-center gap-1.5">
+            ⬅️ <span data-i18n="backMenu">Menu Bab</span>
+          </button>
+
+          <div class="text-center">
+            <span id="current-chapter-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-purple-100 text-purple-700">
+              Bab 1
+            </span>
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-2xl">
+            <span class="text-sm">⭐</span>
+            <span id="chapter-stars-text" class="font-bold text-amber-700 text-xs sm:text-sm">0</span>
+          </div>
+        </div>
+
+        <!-- Progress Bar Soal ke-X dari 30 -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-bold text-slate-600">
+            <span id="question-counter-text">Soal 1 dari 30</span>
+            <span id="attempt-counter-text" class="text-purple-600">Percobaan: 0</span>
+          </div>
+          <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200">
+            <div id="question-progress-bar" class="h-full bg-gradient-to-r from-pink-400 via-purple-400 to-sky-400 rounded-full transition-all duration-300" style="width: 3.33%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kartu Soal Utama -->
+      <div id="question-card" class="bg-white rounded-3xl p-5 sm:p-8 border-2 border-purple-100 shadow-md space-y-6 transition-all">
+        <!-- Instruksi Soal -->
+        <div class="text-center space-y-1">
+          <span id="question-tag" class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-sky-100 text-sky-700">
+            Penjumlahan Bersusun
+          </span>
+          <h3 id="question-prompt" class="text-lg sm:text-xl font-bold text-slate-800 pt-1">
+            Hitunglah penjumlahan bersusun di bawah ini!
+          </h3>
+        </div>
+
+        <!-- Area Visual Soal (Bersusun / Visual Perkalian / Pola Gambar) -->
+        <div id="question-visual-area" class="flex flex-col items-center justify-center py-2">
+          <!-- Konten dirender secara dinamis sesuai tipe soal -->
+        </div>
+
+        <!-- Kotak Feedback Penyemangat (Salah / Benar) -->
+        <div id="feedback-box" class="hidden rounded-2xl p-4 text-center font-bold text-sm sm:text-base transition-all">
+          <!-- Pesan muncul di sini -->
+        </div>
+
+        <!-- Kotak Petunjuk (Muncul jika salah >= 1 kali) -->
+        <div id="hint-section" class="hidden flex flex-col items-center space-y-2">
+          <button id="show-hint-btn" onclick="revealHint()"
+            class="btn-kid bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 font-bold text-xs sm:text-sm px-4 py-2 rounded-2xl flex items-center gap-1.5">
+            💡 <span data-i18n="hintBtn">Petunjuk</span>
+          </button>
+          <div id="hint-text-box" class="hidden w-full bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 text-xs sm:text-sm text-amber-900 text-center leading-relaxed">
+            <!-- Isi petunjuk langkah pengerjaan tanpa membocorkan jawaban -->
+          </div>
+        </div>
+
+        <!-- AREA JAWABAN A: INPUT ANGKA + KEYPAD BESAR (Untuk Hitung Bersusun & Isian) -->
+        <div id="keypad-answer-area" class="hidden space-y-4">
+          <!-- Kotak Tampilan Jawaban Ketikan Anak -->
+          <div class="flex flex-col items-center">
+            <div id="user-input-display"
+              class="w-48 sm:w-56 h-16 rounded-2xl border-3 border-purple-300 bg-purple-50/60 flex items-center justify-center font-mono text-3xl sm:text-4xl font-extrabold text-slate-800 tracking-widest shadow-inner">
+              <span class="text-slate-300">?</span>
+            </div>
+            <span id="keyboard-tip" class="text-[11px] text-slate-400 mt-1.5">Ketik angka di tombol bawah atau keyboard</span>
+          </div>
+
+          <!-- Keypad Angka Besar Ramah Sentuh -->
+          <div class="grid grid-cols-3 gap-2.5 max-w-xs mx-auto">
+            <button onclick="pressKey('1')" class="keypad-btn btn-kid bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-800 font-extrabold text-2xl py-3 rounded-2xl">1</button>
+            <button onclick="pressKey('2')" class="keypad-btn btn-kid bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-800 font-extrabold text-2xl py-3 rounded-2xl">2</button>
+            <button onclick="pressKey('3')" class="keypad-btn btn-kid bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-800 font-extrabold text-2xl py-3 rounded-2xl">3</button>
+            <button onclick="pressKey('4')" class="keypad-btn btn-kid bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-800 font-extrabold text-2xl py-3 rounded-2xl">4</button>
+            <button onclick="pressKey('5')" class="keypad-btn btn-kid bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-800 font-extrabold text-2xl py-3 rounded-2xl">5</button>
+            <button onclick="pressKey('6')" class="keypad-btn btn-kid bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-800 font-extrabold text-2xl py-3 rounded-2xl">6</button>
+            <button onclick="pressKey('7')" class="keypad-btn btn-kid bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-800 font-extrabold text-2xl py-3 rounded-2xl">7</button>
+            <button onclick="pressKey('8')" class="keypad-btn btn-kid bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-800 font-extrabold text-2xl py-3 rounded-2xl">8</button>
+            <button onclick="pressKey('9')" class="keypad-btn btn-kid bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-800 font-extrabold text-2xl py-3 rounded-2xl">9</button>
+            <button onclick="clearKey()" class="keypad-btn btn-kid bg-rose-100 hover:bg-rose-200 border border-rose-200 text-rose-700 font-bold text-base py-3 rounded-2xl">Hapus</button>
+            <button onclick="pressKey('0')" class="keypad-btn btn-kid bg-sky-50 hover:bg-sky-100 border border-sky-200 text-slate-800 font-extrabold text-2xl py-3 rounded-2xl">0</button>
+            <button onclick="backspaceKey()" class="keypad-btn btn-kid bg-amber-100 hover:bg-amber-200 border border-amber-200 text-amber-800 font-bold text-xl py-3 rounded-2xl">⌫</button>
+          </div>
+
+          <!-- Tombol Cek Jawaban -->
+          <div class="pt-1 flex justify-center">
+            <button id="submit-keypad-btn" onclick="checkKeypadAnswer()"
+              class="btn-kid w-full max-w-xs bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white font-extrabold text-lg py-3.5 rounded-2xl shadow-md">
+              ✅ <span data-i18n="checkAnswer">Cek Jawaban</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- AREA JAWABAN B: PILIHAN GANDA 4 OPSI BESAR (Untuk Pola Gambar & Perkalian) -->
+        <div id="mcq-answer-area" class="hidden grid grid-cols-2 gap-3 sm:gap-4 pt-1">
+          <!-- 4 Tombol Opsi dirender dinamis -->
+        </div>
+
+        <!-- TOMBOL LANJUT SOAL BERIKUTNYA (Hanya muncul setelah menjawab BENAR) -->
+        <div id="next-question-area" class="hidden pt-2 flex justify-center">
+          <button id="next-question-btn" onclick="nextQuestion()"
+            class="btn-kid w-full max-w-sm bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-extrabold text-lg py-4 rounded-2xl shadow-lg flex items-center justify-center gap-2 animate-bounce">
+            <span data-i18n="nextQuestion">Soal Berikutnya</span> ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAMPILAN 3: LAYAR PERAYAAN SELESAI BAB ==================== -->
+    <section id="celebration-view" class="hidden max-w-xl mx-auto">
+      <div class="bg-white rounded-3xl p-6 sm:p-10 border-4 border-amber-200 shadow-xl text-center space-y-6">
+        <div class="text-6xl sm:text-7xl animate-float">🏆</div>
+        <div class="space-y-2">
+          <span id="celeb-badge" class="inline-block bg-emerald-100 text-emerald-700 font-bold text-xs px-4 py-1.5 rounded-full">
+            🎉 BAB SELESAI 30/30!
+          </span>
+          <h2 id="celeb-title" class="text-2xl sm:text-3xl font-extrabold text-slate-800">
+            Luar Biasa! Kamu Hebat Sekali!
+          </h2>
+          <p id="celeb-subtitle" class="text-sm sm:text-base text-slate-600">
+            Semua 30 soal di bab ini berhasil kamu taklukkan dengan penuh semangat!
+          </p>
+        </div>
+
+        <!-- Statistik Bab -->
+        <div class="grid grid-cols-2 gap-3 bg-purple-50/80 border border-purple-100 p-4 rounded-2xl">
+          <div class="bg-white p-3 rounded-xl shadow-sm">
+            <div class="text-xs text-slate-500 font-semibold" data-i18n="starsEarned">Bintang Didapat</div>
+            <div id="celeb-stars" class="text-2xl font-extrabold text-amber-500 mt-0.5">⭐ 90</div>
+          </div>
+          <div class="bg-white p-3 rounded-xl shadow-sm">
+            <div class="text-xs text-slate-500 font-semibold" data-i18n="questionsDone">Soal Selesai</div>
+            <div class="text-2xl font-extrabold text-emerald-600 mt-0.5">30 / 30</div>
+          </div>
+        </div>
+
+        <!-- Tombol Aksi -->
+        <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+          <button onclick="replayCurrentChapter()"
+            class="btn-kid bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold py-3.5 px-6 rounded-2xl">
+            🔄 <span data-i18n="playAgain">Main Ulang Bab Ini</span>
+          </button>
+          <button onclick="goHome()"
+            class="btn-kid bg-gradient-to-r from-purple-500 to-pink-500 text-white font-extrabold py-3.5 px-6 rounded-2xl">
+            🏠 <span data-i18n="chooseOtherChapter">Pilih Bab Lain</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL KONFIRMASI RESET PROGRES (Pengganti confirm() bawaan browser) -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 border-2 border-rose-100 shadow-xl text-center space-y-4">
+      <div class="text-4xl">🧸</div>
+      <h3 id="modal-reset-title" class="text-lg font-extrabold text-slate-800">Ulangi Semua Progres?</h3>
+      <p id="modal-reset-desc" class="text-sm text-slate-600">
+        Semua bintang dan catatan soal yang sudah selesai akan kembali ke 0. Yakin ingin mengulang dari awal?
+      </p>
+      <div class="flex gap-3 justify-center pt-2">
+        <button onclick="closeResetModal()" id="modal-cancel-btn"
+          class="btn-kid flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-2xl">
+          Batal
+        </button>
+        <button onclick="confirmResetProgress()" id="modal-confirm-btn"
+          class="btn-kid flex-1 bg-rose-500 hover:bg-rose-600 text-white font-bold py-2.5 rounded-2xl">
+          Ya, Ulangi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER RINGKAS -->
+  <footer class="text-center py-4 text-xs text-slate-400">
+    <span id="footer-text">Dibuat penuh kasih untuk menemani belajar Matematika Kelas 2 SD 💖</span>
+  </footer>
+
+  <!-- ==================== LOGIKA JAVASCRIPT LENGKAP ==================== -->
+  <script>
+    /**
+     * 1. KAMUS DWIBAHASA (Bahasa Indonesia Default & Opsi English)
+     */
+    const I18N = {
+      id: {
+        appTitle: "Petualangan Matematika",
+        appSubtitle: "Kelas 2 SD • Seru & Ceria",
+        welcomePill: "✨ Belajar Pelan-Pelan Sampai Bisa!",
+        welcomeHeading: "Halo Juara! Mau berlatih Bab yang mana hari ini?",
+        welcomeDesc: "Setiap bab berisi 30 soal seru. Kalau salah jangan takut ya, coba hitung pelan-pelan lagi sampai ketemu jawaban yang benar!",
+        overallProgressLabel: "Total Selesai",
+        resetProgress: "Reset Progres",
+        backMenu: "Menu Bab",
+        questionCounter: (curr, total) => `Soal ${curr} dari ${total}`,
+        attemptCounter: (count) => `Percobaan: ${count}`,
+        hintBtn: "Petunjuk",
+        checkAnswer: "Cek Jawaban",
+        nextQuestion: "Soal Berikutnya",
+        keyboardTip: "Ketik angka di tombol bawah atau keyboard",
+        clearBtn: "Hapus",
+        wrongMessages: [
+          "Ups, kurang tepat! Coba hitung lagi pelan-pelan ya 💪",
+          "Hampir benar! Yuk periksa lagi hitungannya dari belakang 😊",
+          "Belum pas nih, tarik napas dulu lalu coba hitung ulang ya 🌟",
+          "Tetap semangat! Coba teliti lagi angkanya pelan-pelan 🧸"
+        ],
+        correctMessages: [
+          "Hebat sekali! Jawabanmu benar! 🎉",
+          "Keren! Hitunganmu tepat sekali! ⭐",
+          "Luar biasa! Kamu pintar sekali! 🏆",
+          "Mantap! Teruskan semangat belajarmu! 🚀"
+        ],
+        celebBadge: "🎉 BAB SELESAI 30/30!",
+        celebTitle: "Luar Biasa! Kamu Hebat Sekali!",
+        celebSubtitle: "Semua 30 soal di bab ini berhasil kamu taklukkan dengan penuh semangat!",
+        starsEarned: "Bintang Didapat",
+        questionsDone: "Soal Selesai",
+        playAgain: "Main Ulang Bab Ini",
+        chooseOtherChapter: "Pilih Bab Lain",
+        modalResetTitle: "Ulangi Semua Progres?",
+        modalResetDesc: "Semua bintang dan catatan soal yang sudah selesai akan kembali ke 0. Yakin ingin mengulang dari awal?",
+        modalCancel: "Batal",
+        modalConfirm: "Ya, Ulangi",
+        footerText: "Dibuat penuh kasih untuk menemani belajar Matematika Kelas 2 SD 💖",
+        completedTag: "Selesai!",
+        startTag: "Mulai Belajar",
+        continueTag: "Lanjutkan",
+        // Prompt & Tag Soal
+        tagAdd: "Penjumlahan Bersusun",
+        promptAdd: "Hitunglah penjumlahan bersusun di bawah ini!",
+        tagSub: "Pengurangan Bersusun",
+        promptSub: "Hitunglah pengurangan bersusun di bawah ini!",
+        tagMul: "Perkalian Dasar",
+        promptMulBasic: "Berapakah hasil perkalian berikut ini?",
+        promptMulRepeat: "Ubah penjumlahan berulang ini menjadi hasil perkalian!",
+        promptMulStory: "Ayo bantu hitung jumlah seluruh benda berikut!",
+        tagPattern: "Pola Gambar & Bentuk",
+        promptPatternNext: "Gambar apa yang tepat untuk melengkapi titik-titik (?) berikutnya?",
+        promptPatternGrow: "Perhatikan pola yang semakin bertambah! Berapa jumlah selanjutnya?"
+      },
+      en: {
+        appTitle: "Math Adventure",
+        appSubtitle: "Grade 2 • Fun & Cheerful",
+        welcomePill: "✨ Learn Step by Step Until You Master It!",
+        welcomeHeading: "Hello Champ! Which chapter do you want to practice today?",
+        welcomeDesc: "Each chapter has 30 fun questions. Don't worry if you make a mistake—take your time and try again until you get it right!",
+        overallProgressLabel: "Completed",
+        resetProgress: "Reset Progress",
+        backMenu: "Chapters",
+        questionCounter: (curr, total) => `Question ${curr} of ${total}`,
+        attemptCounter: (count) => `Attempts: ${count}`,
+        hintBtn: "Hint",
+        checkAnswer: "Check Answer",
+        nextQuestion: "Next Question",
+        keyboardTip: "Tap the numbers below or use your keyboard",
+        clearBtn: "Clear",
+        wrongMessages: [
+          "Oops, not quite! Try counting slowly again 💪",
+          "So close! Let's double-check from the ones place 😊",
+          "Not yet! Take a deep breath and try again 🌟",
+          "Keep going! Check the numbers carefully 🧸"
+        ],
+        correctMessages: [
+          "Awesome! Your answer is correct! 🎉",
+          "Great job! Spot on! ⭐",
+          "Amazing! You are super smart! 🏆",
+          "Fantastic! Keep up the great work! 🚀"
+        ],
+        celebBadge: "🎉 CHAPTER COMPLETED 30/30!",
+        celebTitle: "Amazing! You Did a Great Job!",
+        celebSubtitle: "You solved all 30 questions in this chapter!",
+        starsEarned: "Stars Earned",
+        questionsDone: "Completed",
+        playAgain: "Replay Chapter",
+        chooseOtherChapter: "Choose Another Chapter",
+        modalResetTitle: "Reset All Progress?",
+        modalResetDesc: "All earned stars and completed questions will reset to 0. Are you sure?",
+        modalCancel: "Cancel",
+        modalConfirm: "Yes, Reset",
+        footerText: "Made with love for Grade 2 Math learners 💖",
+        completedTag: "Completed!",
+        startTag: "Start",
+        continueTag: "Continue",
+        tagAdd: "Vertical Addition",
+        promptAdd: "Solve the vertical addition below!",
+        tagSub: "Vertical Subtraction",
+        promptSub: "Solve the vertical subtraction below!",
+        tagMul: "Basic Multiplication",
+        promptMulBasic: "What is the result of this multiplication?",
+        promptMulRepeat: "Calculate the total of this repeated addition!",
+        promptMulStory: "Help count the total number of items below!",
+        tagPattern: "Picture & Shape Patterns",
+        promptPatternNext: "Which picture completes the (?) pattern next?",
+        promptPatternGrow: "Look at the growing pattern! Which one comes next?"
+      }
+    };
+
+    /**
+     * 2. DEFINISI 6 BAB MATERI
+     */
+    const CHAPTERS_META = [
+      {
+        id: 1,
+        icon: "➕",
+        colorBg: "bg-pink-100/80",
+        colorBorder: "border-pink-200",
+        colorBar: "bg-pink-400",
+        colorBadge: "bg-pink-200 text-pink-800",
+        title: { id: "Bab 1: Penjumlahan Bersusun", en: "Ch 1: Vertical Addition" },
+        desc: {
+          id: "Penjumlahan 2–3 digit tanpa menyimpan & dengan menyimpan.",
+          en: "2–3 digit addition without & with carrying."
+        }
+      },
+      {
+        id: 2,
+        icon: "➖",
+        colorBg: "bg-sky-100/80",
+        colorBorder: "border-sky-200",
+        colorBar: "bg-sky-400",
+        colorBadge: "bg-sky-200 text-sky-800",
+        title: { id: "Bab 2: Pengurangan Bersusun", en: "Ch 2: Vertical Subtraction" },
+        desc: {
+          id: "Pengurangan 2–3 digit tanpa meminjam & dengan meminjam.",
+          en: "2–3 digit subtraction without & with borrowing."
+        }
+      },
+      {
+        id: 3,
+        icon: "✖️",
+        colorBg: "bg-emerald-100/80",
+        colorBorder: "border-emerald-200",
+        colorBar: "bg-emerald-400",
+        colorBadge: "bg-emerald-200 text-emerald-800",
+        title: { id: "Bab 3: Perkalian Dasar", en: "Ch 3: Basic Multiplication" },
+        desc: {
+          id: "Penjumlahan berulang, visual kelompok benda, & tabel 1–10.",
+          en: "Repeated addition, visual groups, & times tables 1–10."
+        }
+      },
+      {
+        id: 4,
+        icon: "🎨",
+        colorBg: "bg-purple-100/80",
+        colorBorder: "border-purple-200",
+        colorBar: "bg-purple-400",
+        colorBadge: "bg-purple-200 text-purple-800",
+        title: { id: "Bab 4: Pola Gambar & Bentuk", en: "Ch 4: Picture & Shape Patterns" },
+        desc: {
+          id: "Melanjutkan urutan warna, bentuk, emoji lucu, & pola membesar.",
+          en: "Continue color, shape, cute emoji, & growing patterns."
+        }
+      },
+      {
+        id: 5,
+        icon: "⚡",
+        colorBg: "bg-amber-100/80",
+        colorBorder: "border-amber-200",
+        colorBar: "bg-amber-400",
+        colorBadge: "bg-amber-200 text-amber-800",
+        title: { id: "Bab 5: Campuran Hitung Cepat", en: "Ch 5: Quick Math Mix" },
+        desc: {
+          id: "Kombinasi tambah bersusun, kurang bersusun, & perkalian.",
+          en: "Combination of vertical addition, subtraction, & multiplication."
+        }
+      },
+      {
+        id: 6,
+        icon: "🏆",
+        colorBg: "bg-rose-100/80",
+        colorBorder: "border-rose-200",
+        colorBar: "bg-rose-400",
+        colorBadge: "bg-rose-200 text-rose-800",
+        title: { id: "Bab 6: Tantangan Juara", en: "Ch 6: Champion Challenge" },
+        desc: {
+          id: "Evaluasi gabungan seluruh materi untuk menjadi Juara Matematika!",
+          en: "Combined evaluation of all topics to become Math Champion!"
+        }
+      }
+    ];
+
+    /**
+     * 3. BANK SOAL DETERMINISTIK & TERSTRUKTUR (30 SOAL x 6 BAB = 180 SOAL)
+     * Menggunakan generator terstruktur agar soal bervariasi, progresif dari mudah ke menantang,
+     * dan konsisten untuk setiap nomor soal.
+     */
+    function buildQuestionBank() {
+      const bank = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+
+      // --- HELPER PEMBUAT SOAL PENJUMLAHAN BERSUSUN ---
+      function makeAddQuestion(idx) {
+        let a, b, needsCarry;
+        if (idx < 10) {
+          // Level 1: 2 digit tanpa menyimpan (satuan + satuan < 10, puluhan + puluhan < 10)
+          const a1 = 1 + (idx % 7);
+          const a0 = 1 + ((idx * 2) % 7);
+          const b1 = 1 + ((idx + 1) % (9 - a1));
+          const b0 = 1 + ((idx + 2) % (9 - a0));
+          a = a1 * 10 + a0;
+          b = b1 * 10 + b0;
+          needsCarry = false;
+        } else if (idx < 22) {
+          // Level 2: 2 digit dengan menyimpan di satuan
+          const a1 = 2 + (idx % 6);
+          const a0 = 5 + (idx % 5); // 5..9
+          const b1 = 1 + ((idx + 2) % 6);
+          const b0 = (10 - a0) + (idx % 4); // pasti >= 10 saat ditambah a0
+          a = a1 * 10 + a0;
+          b = b1 * 10 + b0;
+          needsCarry = true;
+        } else {
+          // Level 3: 3 digit + 2 digit dengan menyimpan (seperti 135 + 48)
+          const a2 = 1 + (idx % 3); // 100..300
+          const a1 = 2 + (idx % 6);
+          const a0 = 6 + (idx % 4);
+          const b1 = 2 + ((idx + 1) % 6);
+          const b0 = 5 + ((idx + 2) % 5);
+          a = a2 * 100 + a1 * 10 + a0;
+          b = b1 * 10 + b0;
+          needsCarry = true;
+        }
+        const ans = a + b;
+        const aOnes = a % 10;
+        const bOnes = b % 10;
+        return {
+          type: 'vertical_add',
+          mode: 'keypad',
+          a,
+          b,
+          answer: String(ans),
+          hint: {
+            id: needsCarry
+              ? `Mulai dari satuan (paling kanan): ${aOnes} + ${bOnes} = ${aOnes + bOnes}. Tulis angka ${(aOnes + bOnes) % 10} di bawah, lalu simpan 1 ke kolom puluhan di depannya!`
+              : `Hitung dari kolom paling kanan (satuan) dulu: ${aOnes} + ${bOnes} = ${aOnes + bOnes}. Setelah itu baru hitung kolom puluhan di sebelah kirinya!`,
+            en: needsCarry
+              ? `Start from the ones place (rightmost): ${aOnes} + ${bOnes} = ${aOnes + bOnes}. Write ${(aOnes + bOnes) % 10} below, and carry 1 to the tens column!`
+              : `Start from the rightmost column (ones): ${aOnes} + ${bOnes} = ${aOnes + bOnes}. Then add the tens column on the left!`
+          }
+        };
+      }
+
+      // --- HELPER PEMBUAT SOAL PENGURANGAN BERSUSUN ---
+      function makeSubQuestion(idx) {
+        let a, b, needsBorrow;
+        if (idx < 10) {
+          // Level 1: 2 digit tanpa meminjam (a1 > b1 dan a0 >= b0)
+          const b1 = 1 + (idx % 6);
+          const a1 = b1 + 1 + (idx % 3);
+          const b0 = 1 + (idx % 6);
+          const a0 = b0 + (idx % 4);
+          a = a1 * 10 + a0;
+          b = b1 * 10 + b0;
+          needsBorrow = false;
+        } else if (idx < 22) {
+          // Level 2: 2 digit dengan meminjam (a0 < b0, a1 > b1 + 1)
+          const b1 = 1 + (idx % 5);
+          const a1 = b1 + 2 + (idx % 3);
+          const a0 = 1 + (idx % 5); // 1..5
+          const b0 = a0 + 2 + (idx % 4); // selalu > a0
+          a = a1 * 10 + a0;
+          b = b1 * 10 + b0;
+          needsBorrow = true;
+        } else {
+          // Level 3: 3 digit - 2 digit dengan meminjam (seperti 145 - 68)
+          const a1 = 2 + (idx % 4); // puluhan kecil
+          const a0 = 2 + (idx % 4); // satuan kecil
+          const b1 = 5 + (idx % 4); // puluhan lebih besar dari a1
+          const b0 = 6 + (idx % 4); // satuan lebih besar dari a0
+          a = 100 + a1 * 10 + a0;
+          b = b1 * 10 + b0;
+          needsBorrow = true;
+        }
+        const ans = a - b;
+        const aOnes = a % 10;
+        const bOnes = b % 10;
+        return {
+          type: 'vertical_sub',
+          mode: 'keypad',
+          a,
+          b,
+          answer: String(ans),
+          hint: {
+            id: needsBorrow
+              ? `Lihat satuan (kanan): ${aOnes} dikurangi ${bOnes} tidak cukup! Pinjam 1 puluhan dari depan sehingga menjadi ${aOnes + 10} - ${bOnes} = ${aOnes + 10 - bOnes}. Ingat puluhan di depan berkurang 1 ya!`
+              : `Hitung dari kolom paling kanan (satuan) dulu: ${aOnes} - ${bOnes} = ${aOnes - bOnes}. Lalu kurangi kolom puluhan di sebelah kirinya!`,
+            en: needsBorrow
+              ? `Look at the ones (right): ${aOnes} minus ${bOnes} is not enough! Borrow 1 ten from the left to make ${aOnes + 10} - ${bOnes} = ${aOnes + 10 - bOnes}. Remember the tens digit decreases by 1!`
+              : `Start from the rightmost column (ones): ${aOnes} - ${bOnes} = ${aOnes - bOnes}. Then subtract the tens column on the left!`
+          }
+        };
+      }
+
+      // --- HELPER PEMBUAT SOAL PERKALIAN DASAR ---
+      const mulVisualItems = ["🍎", "🍪", "⭐", "🎈", "🍓", "🐥", "🌸", "🍬", "⚽", "🧁"];
+      function makeMulQuestion(idx) {
+        // Kombinasi tabel 1-10 dengan kesulitan bertahap
+        const pairs = [
+          [2, 3], [3, 2], [2, 4], [4, 2], [5, 2], [2, 5], [3, 3], [3, 4], [4, 3], [5, 3],
+          [3, 5], [4, 4], [5, 4], [4, 5], [6, 2], [2, 6], [6, 3], [3, 6], [5, 5], [7, 2],
+          [6, 4], [4, 6], [7, 3], [8, 2], [6, 5], [5, 6], [7, 4], [8, 3], [9, 2], [7, 5],
+          [8, 4], [6, 6], [7, 6], [8, 5], [9, 3], [9, 4], [7, 7], [8, 6], [9, 5], [7, 8]
+        ];
+        const [g, itemPerGroup] = pairs[idx % pairs.length];
+        const ans = g * itemPerGroup;
+        const emoji = mulVisualItems[idx % mulVisualItems.length];
+
+        // Variasikan tampilan soal perkalian:
+        // 0: Visual kelompok benda (untuk g <= 5 & itemPerGroup <= 6)
+        // 1: Penjumlahan berulang (misal 4 + 4 + 4 = 3 x 4)
+        // 2: Perkalian langsung (misal 7 x 8 = ?)
+        let subType = 'direct';
+        if (idx % 3 === 0 && g <= 5 && itemPerGroup <= 6) {
+          subType = 'visual_groups';
+        } else if (idx % 3 === 1 && g <= 6) {
+          subType = 'repeated_add';
+        }
+
+        // Buat 3 pengecoh masuk akal untuk opsi pilihan ganda
+        const distractors = new Set();
+        distractors.add(ans + itemPerGroup);
+        distractors.add(Math.max(1, ans - itemPerGroup));
+        distractors.add(g + itemPerGroup);
+        distractors.add(ans + 2);
+        distractors.add(Math.max(2, ans - 1));
+        distractors.delete(ans);
+        const options = shuffleDeterministic([ans, ...Array.from(distractors).slice(0, 3)], idx).map(String);
+
+        return {
+          type: 'multiplication',
+          subType,
+          mode: idx % 2 === 0 ? 'mcq' : 'keypad', // Campur pilihan ganda & ketik angka
+          groups: g,
+          perGroup: itemPerGroup,
+          emoji,
+          answer: String(ans),
+          options,
+          hint: {
+            id: `${g} × ${itemPerGroup} artinya ada ${g} kelompok yang masing-masing berisi ${itemPerGroup}. Coba jumlahkan ${Array(g).fill(itemPerGroup).join(' + ')} pelan-pelan!`,
+            en: `${g} × ${itemPerGroup} means ${g} groups of ${itemPerGroup}. Try adding ${Array(g).fill(itemPerGroup).join(' + ')} step by step!`
+          }
+        };
+      }
+
+      // --- HELPER PEMBUAT SOAL POLA GAMBAR & BENTUK (30 POLA UNIK) ---
+      const patternTemplates = [
+        // Pola ABAB
+        { seq: ["🍎", "🍌", "🍎", "🍌", "🍎"], ans: "🍌", opts: ["🍌", "🍎", "🍇", "🍊"], hintId: "Perhatikan urutannya: Apel, Pisang, Apel, Pisang, Apel... Setelah Apel pasti Pisang!", hintEn: "Look at the order: Apple, Banana, Apple, Banana, Apple... After Apple comes Banana!" },
+        { seq: ["🔴", "🔵", "🔴", "🔵", "🔴"], ans: "🔵", opts: ["🔴", "🔵", "🟢", "🟡"], hintId: "Warnanya bergantian: Merah, Biru, Merah, Biru, Merah... Selanjutnya warna Biru!", hintEn: "The colors alternate: Red, Blue, Red, Blue, Red... Next is Blue!" },
+        { seq: ["🐱", "🐶", "🐱", "🐶", "🐱"], ans: "🐶", opts: ["🐱", "🐶", "🐰", "🐻"], hintId: "Kucing dan Anjing bergantian baris. Setelah Kucing adalah Anjing!", hintEn: "Cat and Dog take turns. After Cat comes Dog!" },
+        { seq: ["🌞", "🌛", "🌞", "🌛", "🌞"], ans: "🌛", opts: ["🌞", "🌛", "⭐", "☁️"], hintId: "Matahari dan Bulan bergantian. Setelah Matahari adalah Bulan!", hintEn: "Sun and Moon alternate. After Sun comes Moon!" },
+        { seq: ["🟩", "🟨", "🟩", "🟨", "🟩"], ans: "🟨", opts: ["🟩", "🟨", "🟥", "🟦"], hintId: "Kotak Hijau dan Kuning bergantian. Setelah Hijau pasti Kuning!", hintEn: "Green and Yellow squares alternate. After Green comes Yellow!" },
+
+        // Pola AAB / ABB
+        { seq: ["🔺", "🔵", "🔵", "🔺", "🔵"], ans: "🔵", opts: ["🔺", "🔵", "🟨", "🟢"], hintId: "Polanya adalah 1 Segitiga lalu 2 Lingkaran Biru (🔺🔵🔵). Baru ada 1 lingkaran, jadi butuh 1 lingkaran biru lagi!", hintEn: "The pattern is 1 Triangle then 2 Blue Circles (🔺🔵🔵). There is only 1 circle so far, so we need 1 more!" },
+        { seq: ["🍓", "🍓", "🍋", "🍓", "🍓"], ans: "🍋", opts: ["🍓", "🍋", "🍉", "🍒"], hintId: "Polanya 2 Stroberi lalu 1 Lemon (🍓🍓🍋). Setelah 2 Stroberi adalah Lemon!", hintEn: "The pattern is 2 Strawberries then 1 Lemon (🍓🍓🍋). After 2 Strawberries comes Lemon!" },
+        { seq: ["🚗", "🚌", "🚌", "🚗", "🚌"], ans: "🚌", opts: ["🚗", "🚌", "🚲", "🚁"], hintId: "Polanya 1 Mobil lalu 2 Bus (🚗🚌🚌). Setelah 1 Bus, masih kurang 1 Bus lagi!", hintEn: "The pattern is 1 Car then 2 Buses (🚗🚌🚌). After 1 Bus, we need 1 more Bus!" },
+        { seq: ["🌸", "🌸", "🍀", "🌸", "🌸"], ans: "🍀", opts: ["🌸", "🍀", "🌻", "🌹"], hintId: "Lihat kelompoknya: 2 Bunga Pink lalu 1 Daun Hijau (🌸🌸🍀). Selanjutnya Daun Hijau!", hintEn: "Look at the group: 2 Pink Flowers then 1 Green Leaf (🌸🌸🍀). Next is Green Leaf!" },
+        { seq: ["🐸", "🐥", "🐥", "🐸", "🐥"], ans: "🐥", opts: ["🐸", "🐥", "🐢", "🐝"], hintId: "Polanya: 1 Katak, 2 Anak Ayam (🐸🐥🐥). Setelah Katak dan 1 Anak Ayam, lanjutkan dengan Anak Ayam!", hintEn: "Pattern: 1 Frog, 2 Chicks (🐸🐥🐥). After Frog and 1 Chick, add another Chick!" },
+
+        // Pola ABCABC
+        { seq: ["⭐", "🌙", "☀️", "⭐", "🌙"], ans: "☀️", opts: ["⭐", "🌙", "☀️", "☁️"], hintId: "Polanya 3 gambar berulang: Bintang, Bulan, Matahari (⭐🌙☀️). Setelah Bintang dan Bulan adalah Matahari!", hintEn: "3-item repeating pattern: Star, Moon, Sun (⭐🌙☀️). After Star and Moon comes Sun!" },
+        { seq: ["🟥", "🟨", "🟦", "🟥", "🟨"], ans: "🟦", opts: ["🟥", "🟨", "🟦", "🟩"], hintId: "Urutan warnanya: Merah, Kuning, Biru. Setelah Merah dan Kuning adalah Biru!", hintEn: "Color order: Red, Yellow, Blue. After Red and Yellow comes Blue!" },
+        { seq: ["🍇", "🍉", "🍍", "🍇", "🍉"], ans: "🍍", opts: ["🍇", "🍉", "🍍", "🍌"], hintId: "Buahnya berurutan: Anggur, Semangka, Nanas. Setelah Anggur dan Semangka adalah Nanas!", hintEn: "Fruits repeat: Grapes, Watermelon, Pineapple. After Grapes and Watermelon comes Pineapple!" },
+        { seq: ["🐶", "🐱", "🐰", "🐶", "🐱"], ans: "🐰", opts: ["🐶", "🐱", "🐰", "🐼"], hintId: "Hewannya berurutan: Anjing, Kucing, Kelinci. Setelah Anjing dan Kucing adalah Kelinci!", hintEn: "Animals repeat: Dog, Cat, Rabbit. After Dog and Cat comes Rabbit!" },
+        { seq: ["✏️", "📏", "✂️", "✏️", "📏"], ans: "✂️", opts: ["✏️", "📏", "✂️", "📚"], hintId: "Alat tulis berurutan: Pensil, Penggaris, Gunting. Selanjutnya adalah Gunting!", hintEn: "Stationery repeats: Pencil, Ruler, Scissors. Next is Scissors!" },
+
+        // Pola AABB
+        { seq: ["🔵", "🔵", "🔴", "🔴", "🔵"], ans: "🔵", opts: ["🔵", "🔴", "🟡", "🟢"], hintId: "Setiap warna muncul 2 kali berurutan: 2 Biru, 2 Merah, lalu 2 Biru. Jadi butuh 1 Biru lagi!", hintEn: "Each color appears twice: 2 Blue, 2 Red, then 2 Blue. So we need 1 more Blue!" },
+        { seq: ["🍦", "🍦", "🍩", "🍩", "🍦"], ans: "🍦", opts: ["🍦", "🍩", "🍪", "🍰"], hintId: "Polanya sepasang-sepasang: 2 Es Krim, 2 Donat, lalu 2 Es Krim!", hintEn: "Pairs pattern: 2 Ice Creams, 2 Donuts, then 2 Ice Creams!" },
+        { seq: ["⚽", "⚽", "🏀", "🏀", "⚽"], ans: "⚽", opts: ["⚽", "🏀", "🎾", "🏈"], hintId: "Polanya 2 Bola Sepak lalu 2 Bola Basket. Setelah 1 Bola Sepak, tambahkan 1 Bola Sepak lagi!", hintEn: "2 Soccer balls then 2 Basketballs. After 1 Soccer ball, add 1 more Soccer ball!" },
+        { seq: ["🦋", "🦋", "🐝", "🐝", "🦋"], ans: "🦋", opts: ["🦋", "🐝", "🐞", "🐛"], hintId: "Polanya 2 Kupu-kupu, 2 Lebah, lalu 2 Kupu-kupu!", hintEn: "2 Butterflies, 2 Bees, then 2 Butterflies!" },
+        { seq: ["🔺", "🔺", "🟩", "🟩", "🔺"], ans: "🔺", opts: ["🔺", "🟩", "🔵", "⭐"], hintId: "2 Segitiga Merah lalu 2 Kotak Hijau. Setelah 1 Segitiga Merah, butuh 1 Segitiga Merah lagi!", hintEn: "2 Red Triangles then 2 Green Squares. After 1 Red Triangle, we need 1 more!" },
+
+        // Pola ABCD
+        { seq: ["🟡", "🟢", "🔵", "🟣", "🟡"], ans: "🟢", opts: ["🟡", "🟢", "🔵", "🟣"], hintId: "Urutan 4 warna: Kuning, Hijau, Biru, Ungu. Setelah Kuning kembali ke Hijau!", hintEn: "4-color order: Yellow, Green, Blue, Purple. After Yellow comes Green!" },
+        { seq: ["🦁", "🐯", "🐻", "🐼", "🦁"], ans: "🐯", opts: ["🦁", "🐯", "🐻", "🐼"], hintId: "Urutan 4 hewan: Singa, Harimau, Beruang, Panda. Setelah Singa adalah Harimau!", hintEn: "4-animal order: Lion, Tiger, Bear, Panda. After Lion comes Tiger!" },
+
+        // Pola Membesar / Bertambah (+1 atau +2 bentuk)
+        { seq: ["⭐", "⭐⭐", "⭐⭐⭐"], ans: "⭐⭐⭐⭐", opts: ["⭐⭐", "⭐⭐⭐", "⭐⭐⭐⭐", "⭐⭐⭐⭐⭐"], hintId: "Jumlah bintang selalu bertambah 1: 1 bintang, 2 bintang, 3 bintang... Selanjutnya pasti 4 bintang!", hintEn: "The stars increase by 1 each step: 1 star, 2 stars, 3 stars... Next is 4 stars!" },
+        { seq: ["🔵", "🔵🔵", "🔵🔵🔵"], ans: "🔵🔵🔵🔵", opts: ["🔵", "🔵🔵🔵", "🔵🔵🔵🔵", "🔵🔵🔵🔵🔵"], hintId: "Lingkaran biru bertambah 1 di setiap langkah: 1, 2, 3, lalu 4 lingkaran!", hintEn: "Blue circles grow by 1 each step: 1, 2, 3, then 4 circles!" },
+        { seq: ["🍎", "🍎🍎", "🍎🍎🍎", "🍎🍎🍎🍎"], ans: "🍎🍎🍎🍎🍎", opts: ["🍎🍎🍎", "🍎🍎🍎🍎", "🍎🍎🍎🍎🍎", "🍎🍎"], hintId: "Apel bertambah 1 terus: 1, 2, 3, 4... Setelah 4 apel adalah 5 apel!", hintEn: "Apples increase by 1: 1, 2, 3, 4... After 4 apples comes 5 apples!" },
+        { seq: ["❤️", "❤️❤️❤️", "❤️❤️❤️❤️❤️"], ans: "❤️❤️❤️❤️❤️❤️❤️", opts: ["❤️❤️❤️❤️", "❤️❤️❤️❤️❤️", "❤️❤️❤️❤️❤️❤️", "❤️❤️❤️❤️❤️❤️❤️"], hintId: "Perhatikan lompatannya: 1 hati, 3 hati, 5 hati (selalu bertambah 2 hati). 5 + 2 = 7 hati!", hintEn: "Look at the jump: 1 heart, 3 hearts, 5 hearts (+2 each step). 5 + 2 = 7 hearts!" },
+        { seq: ["🟩", "🟩🟩", "🟩🟩🟩"], ans: "🟩🟩🟩🟩", opts: ["🟩🟩", "🟩🟩🟩", "🟩🟩🟩🟩", "🟩"], hintId: "Kotak hijau bertambah 1: dari 1, 2, 3, menjadi 4 kotak hijau!", hintEn: "Green squares grow by 1: from 1, 2, 3, to 4 green squares!" },
+
+        // Pola Simetri / ABCBA & Variasi Lanjut
+        { seq: ["🔺", "🟡", "🔵", "🟡", "🔺"], ans: "🟡", opts: ["🔺", "🟡", "🔵", "🟢"], hintId: "Polanya memantul bolak-balik: Segitiga, Kuning, Biru, Kuning, Segitiga... Setelah Segitiga kembali ke Kuning!", hintEn: "Bouncing pattern: Triangle, Yellow, Blue, Yellow, Triangle... After Triangle comes Yellow!" },
+        { seq: ["🍉", "🍊", "🍋", "🍊", "🍉"], ans: "🍊", opts: ["🍉", "🍊", "🍋", "🍎"], hintId: "Semangka, Jeruk, Lemon, Jeruk, Semangka... Setelah Semangka kembali ke Jeruk!", hintEn: "Watermelon, Orange, Lemon, Orange, Watermelon... After Watermelon comes Orange!" },
+        { seq: ["🌟", "🌟", "🌙", "🌟", "🌟"], ans: "🌙", opts: ["🌟", "🌙", "☀️", "⭐"], hintId: "2 Bintang Bersinar lalu 1 Bulan Sabit. Setelah 2 Bintang Bersinar adalah Bulan Sabit!", hintEn: "2 Glowing Stars then 1 Crescent Moon. After 2 Stars comes the Moon!" }
+      ];
+
+      function makePatternQuestion(idx) {
+        const tpl = patternTemplates[idx % patternTemplates.length];
+        const isGrowing = idx >= 22 && idx <= 26;
+        return {
+          type: 'pattern',
+          mode: 'mcq',
+          isGrowing,
+          seq: tpl.seq,
+          answer: tpl.ans,
+          options: shuffleDeterministic(tpl.opts, idx),
+          hint: {
+            id: tpl.hintId,
+            en: tpl.hintEn
+          }
+        };
+      }
+
+      // Isi Bab 1 (30 soal Penjumlahan Bersusun)
+      for (let i = 0; i < 30; i++) bank[1].push(makeAddQuestion(i));
+
+      // Isi Bab 2 (30 soal Pengurangan Bersusun)
+      for (let i = 0; i < 30; i++) bank[2].push(makeSubQuestion(i));
+
+      // Isi Bab 3 (30 soal Perkalian Dasar)
+      for (let i = 0; i < 30; i++) bank[3].push(makeMulQuestion(i));
+
+      // Isi Bab 4 (30 soal Pola Gambar & Bentuk)
+      for (let i = 0; i < 30; i++) bank[4].push(makePatternQuestion(i));
+
+      // Isi Bab 5 (30 soal Campuran Hitung Cepat: Tambah, Kurang, Kali)
+      for (let i = 0; i < 30; i++) {
+        const mod = i % 3;
+        if (mod === 0) bank[5].push(makeAddQuestion((i * 2 + 3) % 30));
+        else if (mod === 1) bank[5].push(makeSubQuestion((i * 2 + 5) % 30));
+        else bank[5].push(makeMulQuestion((i * 2 + 7) % 30));
+      }
+
+      // Isi Bab 6 (30 soal Tantangan Juara: Semua materi + Pola Gambar)
+      for (let i = 0; i < 30; i++) {
+        const mod = i % 4;
+        if (mod === 0) bank[6].push(makeAddQuestion((i + 11) % 30));
+        else if (mod === 1) bank[6].push(makeSubQuestion((i + 13) % 30));
+        else if (mod === 2) bank[6].push(makeMulQuestion((i + 17) % 30));
+        else bank[6].push(makePatternQuestion((i + 7) % 30));
+      }
+
+      return bank;
+    }
+
+    // Fungsi pengacak deterministik agar urutan opsi stabil namun bervariasi
+    function shuffleDeterministic(arr, seed) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = (seed * 7 + i * 13) % (i + 1);
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    const QUESTION_BANK = buildQuestionBank();
+
+    /**
+     * 4. STATE APLIKASI & PENYIMPANAN LOCALSTORAGE
+     */
+    const STORAGE_KEY = 'math_adventure_grade2_v1';
+
+    let appState = {
+      lang: 'id',
+      muted: false,
+      // progress per bab: { completedCount: 0..30, stars: 0..90 }
+      chapters: {
+        1: { completed: 0, stars: 0 },
+        2: { completed: 0, stars: 0 },
+        3: { completed: 0, stars: 0 },
+        4: { completed: 0, stars: 0 },
+        5: { completed: 0, stars: 0 },
+        6: { completed: 0, stars: 0 }
+      }
+    };
+
+    // State sesi bermain saat ini
+    let session = {
+      chapterId: 1,
+      questionIndex: 0, // 0..29
+      attempts: 0,      // jumlah salah pada soal ini
+      solved: false,    // apakah soal saat ini sudah dijawab benar
+      userInput: '',    // untuk mode keypad
+      hintRevealed: false
+    };
+
+    function loadProgress() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.chapters) {
+            appState.lang = parsed.lang || 'id';
+            appState.muted = Boolean(parsed.muted);
+            for (let id = 1; id <= 6; id++) {
+              if (parsed.chapters[id]) {
+                appState.chapters[id] = {
+                  completed: Math.min(30, Math.max(0, parsed.chapters[id].completed || 0)),
+                  stars: Math.max(0, parsed.chapters[id].stars || 0)
+                };
+              }
+            }
+          }
+        }
+      } catch (e) {
+        console.warn("Gagal membaca localStorage:", e);
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn("Gagal menyimpan localStorage:", e);
+      }
+    }
+
+    /**
+     * 5. WEB AUDIO API (EFEK SUARA CERIA TANPA FILE EKSTERNAL)
+     */
+    let audioCtx = null;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playSound(type) {
+      if (appState.muted) return;
+      try {
+        ensureAudioContext();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+
+        if (type === 'click') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.06);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else if (type === 'wrong') {
+          // Nada lembut rendah (tidak mengejutkan anak)
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.linearRampToValueAtTime(210, now + 0.22);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'correct') {
+          // Arpeggio ceria C5 - E5 - G5 - C6
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            const start = now + idx * 0.08;
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.18, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(start);
+            osc.stop(start + 0.28);
+          });
+        } else if (type === 'fanfare') {
+          // Fanfare perayaan selesai bab
+          const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+          const times = [0, 0.1, 0.2, 0.32, 0.48, 0.6];
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            const start = now + times[idx];
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.22, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(start);
+            osc.stop(start + 0.35);
+          });
+        }
+      } catch (e) {
+        // Abaikan jika browser memblokir audio
+      }
+    }
+
+    /**
+     * 6. ANIMASI KONFETI (CANVAS RESPONSIF)
+     */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfettiCanvas);
+
+    function launchConfetti(count = 65) {
+      resizeConfettiCanvas();
+      const colors = ['#FF8FAB', '#9D79D0', '#52B788', '#4EA8DE', '#F4A261', '#FFD166'];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -10 - Math.random() * 80,
+          w: 8 + Math.random() * 7,
+          h: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.5 + Math.random() * 4,
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 10
+        });
+      }
+      if (!confettiAnimId) {
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate((p.rot * Math.PI) / 180);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        confettiCtx.restore();
+      });
+      confettiParticles = confettiParticles.filter((p) => p.y < confettiCanvas.height + 20);
+      if (confettiParticles.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimId = null;
+      }
+    }
+
+    /**
+     * 7. RENDER UI & NAVIGASI
+     */
+    function t(key, ...args) {
+      const val = I18N[appState.lang][key];
+      return typeof val === 'function' ? val(...args) : val;
+    }
+
+    function updateStaticTexts() {
+      document.getElementById('app-title').textContent = t('appTitle');
+      document.getElementById('app-subtitle').textContent = t('appSubtitle');
+      document.getElementById('welcome-pill').textContent = t('welcomePill');
+      document.getElementById('welcome-heading').textContent = t('welcomeHeading');
+      document.getElementById('welcome-desc').textContent = t('welcomeDesc');
+      document.getElementById('overall-progress-label').textContent = t('overallProgressLabel');
+      document.getElementById('reset-progress-btn').textContent = t('resetProgress');
+      document.getElementById('keyboard-tip').textContent = t('keyboardTip');
+      document.getElementById('celeb-badge').textContent = t('celebBadge');
+      document.getElementById('celeb-title').textContent = t('celebTitle');
+      document.getElementById('celeb-subtitle').textContent = t('celebSubtitle');
+      document.getElementById('modal-reset-title').textContent = t('modalResetTitle');
+      document.getElementById('modal-reset-desc').textContent = t('modalResetDesc');
+      document.getElementById('modal-cancel-btn').textContent = t('modalCancel');
+      document.getElementById('modal-confirm-btn').textContent = t('modalConfirm');
+      document.getElementById('footer-text').textContent = t('footerText');
+
+      // Update tombol bahasa & suara
+      document.getElementById('lang-toggle-btn').textContent = appState.lang === 'id' ? '🇮🇩 ID' : '🇬🇧 EN';
+      document.getElementById('sound-toggle-btn').textContent = appState.muted ? '🔇' : '🔊';
+
+      // Update semua elemen dengan atribut data-i18n
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[appState.lang][key]) {
+          el.textContent = t(key);
+        }
+      });
+
+      // Update tombol Clear di keypad
+      const clearBtns = document.querySelectorAll('.keypad-btn');
+      clearBtns.forEach((btn) => {
+        if (btn.getAttribute('onclick') === 'clearKey()') {
+          btn.textContent = t('clearBtn');
+        }
+      });
+    }
+
+    function renderHomeView() {
+      updateStaticTexts();
+
+      // Hitung total bintang & total soal selesai
+      let totalStars = 0;
+      let totalCompleted = 0;
+      for (let id = 1; id <= 6; id++) {
+        totalStars += appState.chapters[id].stars;
+        totalCompleted += appState.chapters[id].completed;
+      }
+      document.getElementById('total-stars-badge').textContent = totalStars;
+      document.getElementById('overall-progress-count').textContent = `${totalCompleted} / 180`;
+
+      // Render 6 Kartu Bab
+      const grid = document.getElementById('chapters-grid');
+      grid.innerHTML = '';
+
+      CHAPTERS_META.forEach((ch) => {
+        const prog = appState.chapters[ch.id];
+        const pct = Math.round((prog.completed / 30) * 100);
+        const isDone = prog.completed >= 30;
+        const statusLabel = isDone ? t('completedTag') : (prog.completed > 0 ? t('continueTag') : t('startTag'));
+
+        const card = document.createElement('button');
+        card.onclick = () => {
+          playSound('click');
+          startChapter(ch.id);
+        };
+        card.className = `btn-kid text-left ${ch.colorBg} border-2 ${ch.colorBorder} rounded-3xl p-5 flex flex-col justify-between space-y-4 hover:brightness-98 focus:outline-none`;
+
+        card.innerHTML = `
+          <div class="space-y-3 w-full">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-2xl shadow-sm">
+                ${ch.icon}
+              </div>
+              <div class="flex items-center gap-1 bg-white/90 px-2.5 py-1 rounded-xl text-xs font-extrabold text-amber-600 shadow-2xs">
+                ⭐ ${prog.stars}
+              </div>
+            </div>
+
+            <div>
+              <h3 class="font-extrabold text-base sm:text-lg text-slate-800 leading-snug">
+                ${ch.title[appState.lang]}
+              </h3>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                ${ch.desc[appState.lang]}
+              </p>
+            </div>
+          </div>
+
+          <div class="w-full space-y-1.5 pt-1">
+            <div class="flex justify-between items-center text-xs font-bold">
+              <span class="px-2.5 py-0.5 rounded-full ${ch.colorBadge}">${statusLabel}</span>
+              <span class="text-slate-700">${prog.completed}/30</span>
+            </div>
+            <div class="w-full h-3 bg-white/80 rounded-full overflow-hidden p-0.5">
+              <div class="h-full ${ch.colorBar} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function showSection(sectionId) {
+      ['home-view', 'game-view', 'celebration-view'].forEach((id) => {
+        document.getElementById(id).classList.toggle('hidden', id !== sectionId);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      playSound('click');
+      renderHomeView();
+      showSection('home-view');
+    }
+
+    function toggleLanguage() {
+      appState.lang = appState.lang === 'id' ? 'en' : 'id';
+      saveProgress();
+      playSound('click');
+      if (!document.getElementById('home-view').classList.contains('hidden')) {
+        renderHomeView();
+      } else if (!document.getElementById('game-view').classList.contains('hidden')) {
+        updateStaticTexts();
+        renderCurrentQuestion(false);
+      } else {
+        updateStaticTexts();
+      }
+    }
+
+    function toggleSound() {
+      appState.muted = !appState.muted;
+      saveProgress();
+      updateStaticTexts();
+      if (!appState.muted) playSound('click');
+    }
+
+    /**
+     * 8. LOGIKA PERMAINAN & RENDER SOAL
+     */
+    function startChapter(chapterId, forceFromStart = false) {
+      session.chapterId = chapterId;
+      const savedCompleted = appState.chapters[chapterId].completed;
+      // Jika sudah 30/30 atau diminta ulang, mulai dari soal 1 (index 0); jika belum, lanjutkan dari progres terakhir
+      session.questionIndex = (forceFromStart || savedCompleted >= 30) ? 0 : savedCompleted;
+      loadQuestion(session.questionIndex);
+      showSection('game-view');
+    }
+
+    function replayCurrentChapter() {
+      playSound('click');
+      startChapter(session.chapterId, true);
+    }
+
+    function loadQuestion(qIndex) {
+      session.questionIndex = qIndex;
+      session.attempts = 0;
+      session.solved = false;
+      session.userInput = '';
+      session.hintRevealed = false;
+      renderCurrentQuestion(true);
+    }
+
+    function renderCurrentQuestion(resetUI = true) {
+      const chMeta = CHAPTERS_META.find((c) => c.id === session.chapterId);
+      const q = QUESTION_BANK[session.chapterId][session.questionIndex];
+
+      // Header Bab & Progress Bar
+      document.getElementById('current-chapter-badge').textContent = chMeta.title[appState.lang];
+      document.getElementById('chapter-stars-text').textContent = appState.chapters[session.chapterId].stars;
+      document.getElementById('question-counter-text').textContent = t('questionCounter', session.questionIndex + 1, 30);
+      document.getElementById('attempt-counter-text').textContent = t('attemptCounter', session.attempts);
+      document.getElementById('question-progress-bar').style.width = `${((session.questionIndex + 1) / 30) * 100}%`;
+
+      // Reset kotak feedback & petunjuk bila memuat soal baru
+      if (resetUI) {
+        const fb = document.getElementById('feedback-box');
+        fb.className = 'hidden rounded-2xl p-4 text-center font-bold text-sm sm:text-base transition-all';
+        fb.textContent = '';
+
+        document.getElementById('hint-section').classList.add('hidden');
+        document.getElementById('hint-text-box').classList.add('hidden');
+        document.getElementById('next-question-area').classList.add('hidden');
+      }
+
+      // Isi teks petunjuk (selalu diperbarui jika ganti bahasa)
+      document.getElementById('hint-text-box').textContent = q.hint[appState.lang];
+
+      const tagEl = document.getElementById('question-tag');
+      const promptEl = document.getElementById('question-prompt');
+      const visualEl = document.getElementById('question-visual-area');
+
+      // Render Visual Berdasarkan Tipe Soal
+      if (q.type === 'vertical_add' || q.type === 'vertical_sub') {
+        const isAdd = q.type === 'vertical_add';
+        tagEl.textContent = isAdd ? t('tagAdd') : t('tagSub');
+        promptEl.textContent = isAdd ? t('promptAdd') : t('promptSub');
+
+        const sign = isAdd ? '+' : '−';
+        const strA = String(q.a).padStart(3, ' ');
+        const strB = String(q.b).padStart(3, ' ');
+
+        // Tata letak bersusun ke bawah yang rapi lengkap dengan garis dan tanda +/-
+        visualEl.innerHTML = `
+          <div class="bg-gradient-to-b from-sky-50 to-purple-50 border-2 border-purple-200 rounded-3xl px-8 py-6 shadow-inner">
+            <div class="vertical-math-grid text-4xl sm:text-5xl font-extrabold text-slate-800 select-none">
+              <div class="flex justify-end pr-8">
+                <span>${strA.replace(/ /g, '&nbsp;')}</span>
+              </div>
+              <div class="flex justify-end items-center gap-3 mt-2">
+                <span>${strB.replace(/ /g, '&nbsp;')}</span>
+                <span class="text-purple-600 font-black w-5 text-center">${sign}</span>
+              </div>
+              <div class="border-b-4 border-slate-700 rounded-full my-3"></div>
+              <div class="flex justify-end pr-8 text-purple-500 text-2xl sm:text-3xl">
+                <span>${session.solved ? q.answer : '...'}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (q.type === 'multiplication') {
+        tagEl.textContent = t('tagMul');
+        if (q.subType === 'visual_groups') {
+          promptEl.textContent = t('promptMulStory');
+          let groupsHtml = '';
+          for (let g = 0; g < q.groups; g++) {
+            groupsHtml += `
+              <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl px-3 py-2 flex flex-wrap justify-center gap-1 shadow-2xs">
+                ${Array(q.perGroup).fill(`<span class="text-xl sm:text-2xl">${q.emoji}</span>`).join('')}
+              </div>
+            `;
+          }
+          visualEl.innerHTML = `
+            <div class="space-y-3 text-center w-full">
+              <div class="flex flex-wrap justify-center gap-2.5">
+                ${groupsHtml}
+              </div>
+              <div class="inline-block bg-purple-100 text-purple-800 font-extrabold text-xl sm:text-2xl px-5 py-2 rounded-2xl">
+                ${q.groups} × ${q.perGroup} = ?
+              </div>
+            </div>
+          `;
+        } else if (q.subType === 'repeated_add') {
+          promptEl.textContent = t('promptMulRepeat');
+          const chain = Array(q.groups).fill(q.perGroup).join(' + ');
+          visualEl.innerHTML = `
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-3xl px-6 py-5 text-center space-y-2">
+              <div class="text-lg sm:text-2xl font-bold text-slate-600">${chain}</div>
+              <div class="text-2xl sm:text-4xl font-extrabold text-purple-700">
+                ${q.groups} × ${q.perGroup} = ?
+              </div>
+            </div>
+          `;
+        } else {
+          promptEl.textContent = t('promptMulBasic');
+          visualEl.innerHTML = `
+            <div class="bg-gradient-to-br from-emerald-50 to-sky-50 border-2 border-emerald-200 rounded-3xl px-8 py-6 text-center">
+              <div class="text-4xl sm:text-5xl font-extrabold text-slate-800 tracking-wide">
+                ${q.groups} × ${q.perGroup} = <span class="text-emerald-600">?</span>
+              </div>
+            </div>
+          `;
+        }
+      } else if (q.type === 'pattern') {
+        tagEl.textContent = t('tagPattern');
+        promptEl.textContent = q.isGrowing ? t('promptPatternGrow') : t('promptPatternNext');
+
+        const itemsHtml = q.seq.map((item) => `
+          <div class="bg-white border-2 border-purple-100 rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 text-2xl sm:text-3xl shadow-2xs flex items-center justify-center">
+            ${item}
+          </div>
+        `).join('');
+
+        visualEl.innerHTML = `
+          <div class="bg-purple-50/80 border-2 border-purple-200 rounded-3xl p-4 sm:p-5 w-full">
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+              ${itemsHtml}
+              <div class="bg-amber-100 border-2 border-dashed border-amber-400 rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3 text-2xl sm:text-3xl font-extrabold text-amber-700 animate-pulse">
+                ${session.solved ? q.answer : '❓'}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Tampilkan Area Jawaban Sesuai Mode (Keypad vs Pilihan Ganda)
+      const keypadArea = document.getElementById('keypad-answer-area');
+      const mcqArea = document.getElementById('mcq-answer-area');
+
+      if (q.mode === 'keypad') {
+        keypadArea.classList.remove('hidden');
+        mcqArea.classList.add('hidden');
+        updateKeypadDisplay();
+        // Aktifkan/nonaktifkan tombol keypad sesuai status solved
+        document.querySelectorAll('.keypad-btn, #submit-keypad-btn').forEach((btn) => {
+          btn.disabled = session.solved;
+          btn.classList.toggle('opacity-50', session.solved);
+        });
+      } else {
+        keypadArea.classList.add('hidden');
+        mcqArea.classList.remove('hidden');
+        mcqArea.innerHTML = '';
+
+        q.options.forEach((opt) => {
+          const btn = document.createElement('button');
+          btn.className = 'mcq-option-btn btn-kid bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 rounded-2xl py-4 px-3 text-2xl sm:text-3xl font-extrabold text-slate-800 flex items-center justify-center transition-all';
+          btn.textContent = opt;
+          if (session.solved) {
+            btn.disabled = true;
+            if (opt === q.answer) {
+              btn.className = 'mcq-option-btn btn-kid bg-emerald-100 border-2 border-emerald-400 rounded-2xl py-4 px-3 text-2xl sm:text-3xl font-extrabold text-emerald-800 flex items-center justify-center';
+            } else {
+              btn.classList.add('opacity-50');
+            }
+          } else {
+            btn.onclick = () => checkMcqAnswer(opt, btn);
+          }
+          mcqArea.appendChild(btn);
+        });
+      }
+    }
+
+    /**
+     * 9. KONTROL KEYPAD & KEYBOARD FISIK
+     */
+    function updateKeypadDisplay() {
+      const display = document.getElementById('user-input-display');
+      if (session.userInput.length === 0) {
+        display.innerHTML = '<span class="text-slate-300">?</span>';
+      } else {
+        display.textContent = session.userInput;
+      }
+    }
+
+    function pressKey(digit) {
+      if (session.solved) return;
+      if (session.userInput.length >= 4) return; // Maksimal 4 digit
+      playSound('click');
+      if (session.userInput === '0') {
+        session.userInput = digit;
+      } else {
+        session.userInput += digit;
+      }
+      updateKeypadDisplay();
+    }
+
+    function backspaceKey() {
+      if (session.solved || session.userInput.length === 0) return;
+      playSound('click');
+      session.userInput = session.userInput.slice(0, -1);
+      updateKeypadDisplay();
+    }
+
+    function clearKey() {
+      if (session.solved) return;
+      playSound('click');
+      session.userInput = '';
+      updateKeypadDisplay();
+    }
+
+    // Dukungan Keyboard Fisik untuk kemudahan anak di laptop/PC
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('game-view').classList.contains('hidden')) return;
+      const q = QUESTION_BANK[session.chapterId][session.questionIndex];
+
+      if (session.solved && e.key === 'Enter') {
+        e.preventDefault();
+        nextQuestion();
+        return;
+      }
+
+      if (q.mode === 'keypad' && !session.solved) {
+        if (e.key >= '0' && e.key <= '9') {
+          e.preventDefault();
+          pressKey(e.key);
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          backspaceKey();
+        } else if (e.key === 'Escape' || e.key === 'Delete') {
+          e.preventDefault();
+          clearKey();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          checkKeypadAnswer();
+        }
+      }
+    });
+
+    /**
+     * 10. VALIDASI JAWABAN (ATURAN: SALAH -> JANGAN BERI TAHU JAWABAN, COBA LAGI!)
+     */
+    function checkKeypadAnswer() {
+      if (session.solved) return;
+      if (session.userInput.trim() === '') {
+        // Getarkan kotak input bila kosong
+        const box = document.getElementById('user-input-display');
+        box.classList.remove('animate-shake');
+        void box.offsetWidth;
+        box.classList.add('animate-shake');
+        return;
+      }
+
+      const q = QUESTION_BANK[session.chapterId][session.questionIndex];
+      const userVal = String(parseInt(session.userInput, 10));
+
+      if (userVal === q.answer) {
+        handleCorrectAnswer();
+      } else {
+        handleWrongAnswer(document.getElementById('user-input-display'));
+      }
+    }
+
+    function checkMcqAnswer(selectedOpt, btnEl) {
+      if (session.solved) return;
+      const q = QUESTION_BANK[session.chapterId][session.questionIndex];
+
+      if (selectedOpt === q.answer) {
+        handleCorrectAnswer();
+      } else {
+        // Tandai tombol yang salah sementara dengan warna lembut tanpa membocorkan jawaban benar
+        btnEl.classList.remove('bg-sky-50', 'hover:bg-sky-100', 'border-sky-200');
+        btnEl.classList.add('bg-rose-100', 'border-rose-300', 'text-rose-700');
+        handleWrongAnswer(btnEl);
+      }
+    }
+
+    function handleWrongAnswer(targetElement) {
+      session.attempts += 1;
+      document.getElementById('attempt-counter-text').textContent = t('attemptCounter', session.attempts);
+      playSound('wrong');
+
+      // Animasi shake lembut
+      if (targetElement) {
+        targetElement.classList.remove('animate-shake');
+        void targetElement.offsetWidth;
+        targetElement.classList.add('animate-shake');
+      }
+
+      // Tampilkan pesan penyemangat tanpa membocorkan jawaban benar
+      const msgs = I18N[appState.lang].wrongMessages;
+      const msg = msgs[(session.attempts - 1) % msgs.length];
+      const fb = document.getElementById('feedback-box');
+      fb.className = 'rounded-2xl p-4 text-center font-bold text-sm sm:text-base bg-rose-50 border-2 border-rose-200 text-rose-700 animate-shake';
+      fb.textContent = msg;
+
+      // Munculkan tombol "💡 Petunjuk" jika murid sudah salah minimal 1 kali
+      if (session.attempts >= 1) {
+        document.getElementById('hint-section').classList.remove('hidden');
+      }
+    }
+
+    function revealHint() {
+      playSound('click');
+      session.hintRevealed = true;
+      const hintBox = document.getElementById('hint-text-box');
+      hintBox.classList.remove('hidden');
+      hintBox.classList.add('animate-happy');
+    }
+
+    function handleCorrectAnswer() {
+      session.solved = true;
+      playSound('correct');
+      launchConfetti(55);
+
+      // Hitung bintang yang didapat:
+      // 0 salah = 3 bintang, 1 salah = 2 bintang, >=2 salah = 1 bintang
+      const earnedStars = session.attempts === 0 ? 3 : (session.attempts === 1 ? 2 : 1);
+
+      // Simpan progres jika ini soal baru yang belum tercatat selesai
+      const chProg = appState.chapters[session.chapterId];
+      if (session.questionIndex >= chProg.completed) {
+        chProg.completed = session.questionIndex + 1;
+        chProg.stars += earnedStars;
+        saveProgress();
+      }
+
+      // Perbarui badge bintang di header
+      let totalStars = 0;
+      for (let id = 1; id <= 6; id++) totalStars += appState.chapters[id].stars;
+      document.getElementById('total-stars-badge').textContent = totalStars;
+      document.getElementById('chapter-stars-text').textContent = chProg.stars;
+
+      // Tampilkan feedback ceria
+      const msgs = I18N[appState.lang].correctMessages;
+      const msg = msgs[session.questionIndex % msgs.length];
+      const starsStr = '⭐'.repeat(earnedStars);
+      const fb = document.getElementById('feedback-box');
+      fb.className = 'rounded-2xl p-4 text-center font-extrabold text-sm sm:text-base bg-emerald-50 border-2 border-emerald-300 text-emerald-700 animate-happy';
+      fb.textContent = `${msg} (+${earnedStars} ${starsStr})`;
+
+      // Sembunyikan tombol petunjuk & tampilkan tombol "Soal Berikutnya ➡️"
+      document.getElementById('hint-section').classList.add('hidden');
+      document.getElementById('next-question-area').classList.remove('hidden');
+
+      // Render ulang tampilan soal agar menampilkan jawaban pada tempatnya & mengunci input
+      renderCurrentQuestion(false);
+    }
+
+    function nextQuestion() {
+      playSound('click');
+      if (session.questionIndex < 29) {
+        loadQuestion(session.questionIndex + 1);
+      } else {
+        // Selesai 30 soal dalam bab ini!
+        playSound('fanfare');
+        launchConfetti(120);
+        const chProg = appState.chapters[session.chapterId];
+        document.getElementById('celeb-stars').textContent = `⭐ ${chProg.stars}`;
+        showSection('celebration-view');
+      }
+    }
+
+    /**
+     * 11. MODAL RESET PROGRES
+     */
+    function openResetModal() {
+      playSound('click');
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      playSound('click');
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmResetProgress() {
+      playSound('click');
+      for (let id = 1; id <= 6; id++) {
+        appState.chapters[id] = { completed: 0, stars: 0 };
+      }
+      saveProgress();
+      closeResetModal();
+      renderHomeView();
+    }
+
+    /**
+     * 12. INISIALISASI SAAT HALAMAN DIMUAT
+     */
+    window.onload = function () {
+      loadProgress();
+      resizeConfettiCanvas();
+      renderHomeView();
+    };
+  </script>
+</body>
+</html>
